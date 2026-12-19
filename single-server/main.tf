@@ -15,4 +15,6 @@ resource "aws_instance" "example-single-server" {
               echo "Hello, World" > index.html
               nohup busybox httpd -f -p 8080 &
               EOF
+
+  user_data_replace_on_change = true
 }
