@@ -18,3 +18,14 @@ resource "aws_instance" "example-single-server" {
 
   user_data_replace_on_change = true
 }
+
+resource "aws_security_group" "example-security-group" {
+  name = "terraform-example-instance"
+
+  ingress {
+    from_port = 8080
+    to_port = 8080
+    protocol = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
