@@ -30,3 +30,7 @@ resource "aws_security_group" "example-security-group" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 }
+
+variable "port_number" {
+  default = 8080
+}
