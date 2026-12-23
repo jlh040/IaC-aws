@@ -31,6 +31,7 @@ resource "aws_security_group" "example-security-group" {
   }
 }
 
-variable "port_number" {
-  default = 8080
+variable "server_port" {
+  description = "The port the server will use for HTTP requests"
+  type = number
 }
