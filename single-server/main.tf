@@ -32,6 +32,19 @@ resource "aws_launch_configuration" "example" {
               EOF
 }
 
+resource "aws_autoscaling_group" "example" {
+  launch_configuration = aws_launch_configuration.example.name
+
+  min_size = 2
+  max_size = 10
+
+  tag {
+    key = "Name"
+    value = "terraform-asg-example"
+    propagate_at_launch = true
+  }
+}
+
 resource "aws_security_group" "example-security-group" {
   name = "terraform-example-instance"
 
