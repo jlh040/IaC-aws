@@ -56,6 +56,22 @@ resource "aws_lb" "example" {
   subnets = data.aws_subnets.default.ids
 }
 
+resource "aws_lb_listener" "http" {
+  load_balancer_arn = aws_lb.example.name
+  port = 80
+  protocol = "HTTP"
+
+  default_action {
+    type = "fixed-response"
+
+    fixed_response {
+      content_type = "text/plain"
+      message_body = "404: page not found!!!"
+      status_code = 404
+    }
+  }
+}
+
 resource "aws_security_group" "example-security-group" {
   name = "terraform-example-instance"
 
