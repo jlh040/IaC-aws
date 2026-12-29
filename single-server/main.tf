@@ -44,6 +44,7 @@ resource "aws_autoscaling_group" "example" {
 
   min_size = 2
   max_size = 10
+  desired_capacity = 4
 
   launch_template {
     id = aws_launch_template.example.id
