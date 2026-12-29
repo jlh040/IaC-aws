@@ -2,42 +2,41 @@ provider "aws" {
   region = "us-east-2"
 }
 
-resource "aws_instance" "example-single-server" {
-  ami = "ami-0fb653ca2d3203ac1"
+# resource "aws_instance" "example-single-server" {
+#   ami = "ami-0fb653ca2d3203ac1"
+#   instance_type = "t2.micro"
+#   vpc_security_group_ids = [aws_security_group.example-security-group.id]
+
+#   tags = {
+#     Name = "my-terraform-example"
+#   }
+
+#   user_data = <<-EOF
+#               #!/bin/bash
+#               echo "Hello, World" > index.html
+#               nohup busybox httpd -f -p ${var.server_port} &
+#               EOF
+
+#   user_data_replace_on_change = true
+# }
+
+resource "aws_launch_template" "example" {
+  image_id = "ami-0fb653ca2d3203ac1"
   instance_type = "t2.micro"
   vpc_security_group_ids = [aws_security_group.example-security-group.id]
 
-  tags = {
-    Name = "my-terraform-example"
-  }
-
-  user_data = <<-EOF
+  user_data = base64encode(<<-EOF
               #!/bin/bash
               echo "Hello, World" > index.html
               nohup busybox httpd -f -p ${var.server_port} &
               EOF
-
-  user_data_replace_on_change = true
-}
-
-resource "aws_launch_configuration" "example" {
-  image_id = "ami-0fb653ca2d3203ac1"
-  instance_type = "t2.micro"
-  security_groups = [aws_security_group.example-security-group.id]
-
-  user_data = <<-EOF
-              #!/bin/bash
-              echo "Hello, World" > index.html
-              nohup busybox httpd -f -p ${var.server_port} &
-              EOF
-
+  )
   lifecycle {
     create_before_destroy = true
   }
 }
 
 resource "aws_autoscaling_group" "example" {
-  launch_configuration = aws_launch_configuration.example.name
   vpc_zone_identifier = data.aws_subnets.default.ids
 
   target_group_arns = [aws_lb_target_group.asg.arn]
@@ -45,6 +44,11 @@ resource "aws_autoscaling_group" "example" {
 
   min_size = 2
   max_size = 10
+
+  launch_template {
+    id = aws_launch_template.example.id
+    version = "$Latest"
+  }
 
   tag {
     key = "Name"
@@ -61,7 +65,7 @@ resource "aws_lb" "example" {
 }
 
 resource "aws_lb_listener" "http" {
-  load_balancer_arn = aws_lb.example.name
+  load_balancer_arn = aws_lb.example.arn
   port = 80
   protocol = "HTTP"
 
