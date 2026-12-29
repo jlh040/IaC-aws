@@ -1,3 +1,5 @@
 ./cluster/.terraform
 ./cluster/*.tfstate
 ./cluster/*.tfstate.backup
+
+./single-web-server/.terraform
