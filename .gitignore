@@ -3,3 +3,5 @@
 ./cluster/*.tfstate.backup
 
 ./single-web-server/.terraform
+
+./shared-storage/.terraform
